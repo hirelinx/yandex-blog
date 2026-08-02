@@ -2,7 +2,7 @@ package ru.hirelinx.blog.dto;
 
 import java.util.Collection;
 
-public record PostItemDto (
+public record PostDto(
         Long id,
         String title,
         String text,
