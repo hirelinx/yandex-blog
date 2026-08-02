@@ -1,0 +1,71 @@
+package ru.hirelinx.blog.repository;
+
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
+import org.springframework.stereotype.Repository;
+import ru.hirelinx.blog.model.Post;
+
+import java.util.List;
+import java.util.stream.IntStream;
+
+@Repository
+public class SqlLitePostRepository implements PostRepository {
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+
+    public SqlLitePostRepository(NamedParameterJdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public List<Post> findByQuery(String query, Long pageNumber, Long pageSize) {
+
+        SqlParameterSource namedParameters = new MapSqlParameterSource()
+                .addValue("query", query)
+                .addValue("limit", pageSize)
+                .addValue("offset", (pageNumber - 1)  * pageSize);
+
+        return jdbcTemplate.query("""
+        SELECT p.id, p.title, p.text, p.tags, p.likesCount, count(c.id) commentsCount
+        FROM posts p
+                 LEFT JOIN comments c on p.id = c.postId
+        WHERE lower(p.text) LIKE '%' || lower(:query) || '%' OR lower(p.title) LIKE '%' || lower(:query) || '%'
+        GROUP BY p.id, p.title, p.text, p.tags, p.likesCount
+        LIMIT :limit OFFSET :offset
+        """, namedParameters,
+                (rs, n) -> {
+                    var post =  new Post();
+                    post.setId(rs.getLong("id"));
+                    post.setTitle(rs.getString("title"));
+                    post.setText(rs.getString("text"));
+                    post.setLikesCount(rs.getLong("likesCount"));
+                    post.setCommentsCount(rs.getLong("commentsCount"));
+                    var tagsParts = rs.getString("tags").split("\"");
+                    var tags = IntStream.range(1, tagsParts.length)
+                            .filter(i -> i % 2 == 1)
+                            .mapToObj(it -> tagsParts[it])
+                            .toList();
+                    post.setTags(tags);
+                    return post;
+                }
+        );
+    }
+
+    @Override
+    public Long countByQuery(String query) {
+        SqlParameterSource namedParameters = new MapSqlParameterSource()
+                .addValue("query", query);
+
+        var res =  jdbcTemplate.query("""
+        SELECT count(p.id) count
+        FROM posts p
+        WHERE lower(p.text) LIKE '%' || lower(:query) || '%' OR lower(p.title) LIKE '%' || lower(:query) || '%'
+        """, namedParameters,
+                (rs, n) -> rs.getLong("count")
+        );
+
+        return res.isEmpty() ? 0 : res.getFirst();
+    }
+
+
+}
