@@ -22,6 +22,6 @@ public class PostServiceImpl implements PostService {
     public SearchPostDto search(String query, Long pageNumber, Long pageSize) {
         List<Post> retrieved = postRepository.findByQuery(query, pageNumber, pageSize);
         Long count = postRepository.countByQuery(query);
-        return new SearchPostDto(retrieved.stream().map(postMapper::toPostItemDto).toList(), count, pageNumber, pageSize);
+        return new SearchPostDto(retrieved.stream().map(postMapper::toPostDto).toList(), count, pageNumber, pageSize);
     }
 }
