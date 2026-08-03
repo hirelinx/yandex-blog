@@ -1,6 +1,8 @@
 package ru.hirelinx.blog.service;
 
 import org.springframework.stereotype.Service;
+import ru.hirelinx.blog.dto.AddPostDto;
+import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.mapper.PostMapper;
 import ru.hirelinx.blog.model.Post;
 import ru.hirelinx.blog.dto.SearchPostDto;
@@ -23,5 +25,12 @@ public class PostServiceImpl implements PostService {
         List<Post> retrieved = postRepository.findByQuery(query, pageNumber, pageSize);
         Long count = postRepository.countByQuery(query);
         return new SearchPostDto(retrieved.stream().map(postMapper::toPostDto).toList(), count, pageNumber, pageSize);
+    }
+
+    @Override
+    public PostDto register(AddPostDto addPostDto) {
+        Post post = postMapper.toPost(addPostDto);
+        post = postRepository.insert(post);
+        return postMapper.toPostDto(post);
     }
 }

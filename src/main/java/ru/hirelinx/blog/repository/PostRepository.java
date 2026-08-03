@@ -8,4 +8,6 @@ public interface PostRepository {
     List<Post> findByQuery(String query, Long pageNumber, Long pageSize);
 
     Long countByQuery(String query);
+
+    Post insert(Post post);
 }

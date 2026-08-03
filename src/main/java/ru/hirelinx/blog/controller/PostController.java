@@ -2,6 +2,8 @@ package ru.hirelinx.blog.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import ru.hirelinx.blog.dto.AddPostDto;
+import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.dto.SearchPostDto;
 import ru.hirelinx.blog.service.PostService;
 
@@ -22,5 +24,12 @@ public class PostController {
             @RequestParam("pageSize") Long pageSize
             ) {
         return postService.search(search, pageNumber, pageSize);
+    }
+
+    @PostMapping
+    public PostDto postPosts(
+            @RequestBody AddPostDto addPostDto
+            ) {
+        return postService.register(addPostDto);
     }
 }
