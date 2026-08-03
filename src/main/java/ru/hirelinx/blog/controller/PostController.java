@@ -61,6 +61,14 @@ public class PostController {
         return ResponseEntity.ok().body(postService.edit(editPostDto));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deletePosts(
+            @PathVariable("id") Long id
+    ) {
+        postService.remove(id);
+        return ResponseEntity.ok().build();
+    }
+
     @PutMapping("/{id}/image")
     public ResponseEntity<?> putPostImage(@RequestParam("file") MultipartFile multipartFile, @PathVariable("id") Long id) {
         filesService.upload( multipartFile, id+ ".png");

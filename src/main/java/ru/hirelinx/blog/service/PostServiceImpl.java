@@ -52,4 +52,9 @@ public class PostServiceImpl implements PostService {
 
         return postMapper.toPostDto(postRepository.save(post));
     }
+
+    @Override
+    public void remove(Long id) {
+        postRepository.deleteById(id);
+    }
 }

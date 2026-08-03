@@ -16,4 +16,6 @@ public interface PostService {
     Optional<PostDto> retrieve(Long id);
 
     PostDto edit(EditPostDto editPostDto);
+
+    void remove(Long id);
 }
