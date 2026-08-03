@@ -109,6 +109,16 @@ public class SqlLitePostRepository implements PostRepository {
         return res.getFirst();
     }
 
+    @Override
+    public void deleteById(Long id) {
+        SqlParameterSource namedParameters = new MapSqlParameterSource().addValue("id", id);
+
+        jdbcTemplate.update("""
+        DELETE FROM posts
+        WHERE id = :id
+        """, namedParameters);
+    }
+
     public MapSqlParameterSource addParamsFromPost(MapSqlParameterSource parameterSource, Post post) {
         return parameterSource
                 .addValue("title", post.getTitle())
