@@ -10,6 +10,7 @@ import ru.hirelinx.blog.dto.SearchPostDto;
 import ru.hirelinx.blog.repository.PostRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -36,7 +37,8 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public void updatePostImage(MultipartFile multipartFile, Long id) {
-
+    public Optional<PostDto> retrieve(Long id) {
+        Optional<Post> optionalPost = postRepository.findById(id);
+        return optionalPost.map(postMapper::toPostDto);
     }
 }

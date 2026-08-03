@@ -34,6 +34,13 @@ public class PostController {
         return postService.search(search, pageNumber, pageSize);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<PostDto> getPost(
+            @PathVariable("id") Long id
+    ) {
+        return ResponseEntity.of(postService.retrieve(id));
+    }
+
     @PostMapping
     public PostDto postPosts(
             @RequestBody AddPostDto addPostDto

@@ -6,10 +6,12 @@ import ru.hirelinx.blog.dto.AddPostDto;
 import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.dto.SearchPostDto;
 
+import java.util.Optional;
+
 public interface PostService {
     SearchPostDto search(String search, Long pageNumber, Long pageSize);
 
     PostDto register(AddPostDto addPostDto);
 
-    void updatePostImage(MultipartFile multipartFile, Long id);
+    Optional<PostDto> retrieve(Long id);
 }
