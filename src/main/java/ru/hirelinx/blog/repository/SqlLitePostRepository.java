@@ -8,6 +8,7 @@ import ru.hirelinx.blog.model.Post;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 @Repository
@@ -74,6 +75,27 @@ public class SqlLitePostRepository implements PostRepository {
         """, namedParameters,
                 (rs, n) -> mergeCommonFields(post, rs)
         ).getFirst();
+    }
+
+    @Override
+    public Optional<Post> findById(Long id) {
+        SqlParameterSource namedParameters = new MapSqlParameterSource()
+                .addValue("id", id);
+
+        var res = jdbcTemplate.query("""
+        SELECT p.id, p.title, p.text, p.tags, p.likesCount, count(c.id) commentsCount
+        FROM posts p
+                 LEFT JOIN comments c on p.id = c.postId
+        WHERE :id = p.id
+        GROUP BY p.id, p.title, p.text, p.tags, p.likesCount
+        """,
+                namedParameters,  (rs, n) -> {
+                    var post = mergeCommonFields(new Post(), rs);
+                    post.setCommentsCount(rs.getLong("commentsCount"));
+                    return post;
+                });
+
+        return res.isEmpty() ? Optional.empty() : Optional.of(res.getFirst());
     }
 
     protected Post mergeCommonFields(Post post, java.sql.ResultSet rs) throws SQLException {
