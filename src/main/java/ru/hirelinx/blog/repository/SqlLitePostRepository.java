@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 import ru.hirelinx.blog.model.Post;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -57,7 +58,23 @@ public class SqlLitePostRepository implements PostRepository {
         return res.isEmpty() ? 0 : res.getFirst();
     }
 
+    @Override
+    public Post insert(Post post) {
+        SqlParameterSource namedParameters = new MapSqlParameterSource()
+                .addValue("title", post.getTitle())
+                .addValue("text", post.getText())
+                .addValue("tags", "[\"" + String.join("\", \"",post.getTags()) + "\"]")
+                .addValue("likesCount", post.getLikesCount());
 
+
+        return jdbcTemplate.query("""
+        INSERT INTO posts(title, text, tags, likesCount)
+        VALUES (:title, :text, :tags, :likesCount)
+        RETURNING id, title, text, tags, likesCount
+        """, namedParameters,
+                (rs, n) -> mergeCommonFields(post, rs)
+        ).getFirst();
+    }
 
     protected Post mergeCommonFields(Post post, java.sql.ResultSet rs) throws SQLException {
         post.setId(rs.getLong("id"));
