@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import ru.hirelinx.blog.model.Post;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -61,12 +62,7 @@ public class SqlLitePostRepository implements PostRepository {
 
     @Override
     public Post insert(Post post) {
-        SqlParameterSource namedParameters = new MapSqlParameterSource()
-                .addValue("title", post.getTitle())
-                .addValue("text", post.getText())
-                .addValue("tags", "[\"" + String.join("\", \"",post.getTags()) + "\"]")
-                .addValue("likesCount", post.getLikesCount());
-
+        SqlParameterSource namedParameters = addParamsFromPost(new MapSqlParameterSource(), post);
 
         return jdbcTemplate.query("""
         INSERT INTO posts(title, text, tags, likesCount)
@@ -98,6 +94,30 @@ public class SqlLitePostRepository implements PostRepository {
         return res.isEmpty() ? Optional.empty() : Optional.of(res.getFirst());
     }
 
+    @Override
+    public Post save(Post post) {
+        SqlParameterSource namedParameters = addParamsFromPost(new MapSqlParameterSource(), post)
+                .addValue("id", post.getId());
+
+        var res = jdbcTemplate.query("""
+        UPDATE posts
+        SET title = :title, text = :text, tags = :tags, likesCount = :likesCount
+        WHERE id = :id
+        RETURNING id, title, text, tags, likesCount
+        """, namedParameters,  (rs, n) -> mergeCommonFields(post, rs));
+
+        return res.getFirst();
+    }
+
+    public MapSqlParameterSource addParamsFromPost(MapSqlParameterSource parameterSource, Post post) {
+        return parameterSource
+                .addValue("title", post.getTitle())
+                .addValue("text", post.getText())
+                .addValue("tags",
+                        !post.getTags().isEmpty()? "[\"" + String.join("\", \"",post.getTags()) + "\"]" : "[]")
+                .addValue("likesCount", post.getLikesCount());
+    }
+
     protected Post mergeCommonFields(Post post, java.sql.ResultSet rs) throws SQLException {
         post.setId(rs.getLong("id"));
         post.setTitle(rs.getString("title"));
@@ -108,7 +128,7 @@ public class SqlLitePostRepository implements PostRepository {
                 .filter(i -> i % 2 == 1)
                 .mapToObj(it -> tagsParts[it])
                 .toList();
-        post.setTags(tags);
+        post.setTags(new ArrayList<>(tags));
         return post;
     }
 }

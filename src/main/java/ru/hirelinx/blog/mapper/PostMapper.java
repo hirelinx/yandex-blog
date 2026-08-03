@@ -1,9 +1,8 @@
 package ru.hirelinx.blog.mapper;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.NullValueCheckStrategy;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
 import ru.hirelinx.blog.dto.AddPostDto;
+import ru.hirelinx.blog.dto.EditPostDto;
 import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.model.Post;
 
@@ -15,4 +14,7 @@ public interface PostMapper {
     PostDto toPostDto(Post post);
 
     Post toPost(AddPostDto addPostDto);
+
+    @Mapping(target = "id", ignore = true)
+    void updatePost(@MappingTarget Post post, EditPostDto postDto);
 }

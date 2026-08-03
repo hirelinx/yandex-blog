@@ -1,5 +1,6 @@
 package ru.hirelinx.blog.repository;
 
+import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.model.Post;
 
 import java.util.List;
@@ -13,4 +14,6 @@ public interface PostRepository {
     Post insert(Post post);
 
     Optional<Post> findById(Long id);
+
+    Post save(Post post);
 }
