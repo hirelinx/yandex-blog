@@ -1,10 +1,16 @@
 package ru.hirelinx.blog.controller;
 
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ru.hirelinx.blog.dto.AddPostDto;
 import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.dto.SearchPostDto;
+import ru.hirelinx.blog.exception.NoSuchFileException;
+import ru.hirelinx.blog.service.FilesService;
 import ru.hirelinx.blog.service.PostService;
 
 @Controller
@@ -12,9 +18,11 @@ import ru.hirelinx.blog.service.PostService;
 @RequestMapping("/api/posts")
 public class PostController {
     private final PostService postService;
+    private final FilesService filesService;
 
-    public PostController(PostService postService) {
+    public PostController(PostService postService, FilesService filesService) {
         this.postService = postService;
+        this.filesService = filesService;
     }
 
     @GetMapping
@@ -32,4 +40,24 @@ public class PostController {
             ) {
         return postService.register(addPostDto);
     }
+
+    @PutMapping("/{id}/image")
+    public ResponseEntity<?> putPostImage(@RequestParam("file") MultipartFile multipartFile, @PathVariable("id") Long id) {
+        filesService.upload( multipartFile, id+ ".png");
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/image")
+    public ResponseEntity<Resource> getPostImage(@PathVariable("id") Long id) {
+        Resource file = filesService.download(id + ".png");
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(file);
+    }
+
+    @ExceptionHandler(NoSuchFileException.class)
+    public ResponseEntity<?> handleNoSuchFileException(NoSuchFileException e) {
+        return ResponseEntity.notFound().build();
+    }
+
 }

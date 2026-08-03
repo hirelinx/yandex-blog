@@ -1,6 +1,7 @@
 package ru.hirelinx.blog.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import ru.hirelinx.blog.dto.AddPostDto;
 import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.mapper.PostMapper;
@@ -32,5 +33,10 @@ public class PostServiceImpl implements PostService {
         Post post = postMapper.toPost(addPostDto);
         post = postRepository.insert(post);
         return postMapper.toPostDto(post);
+    }
+
+    @Override
+    public void updatePostImage(MultipartFile multipartFile, Long id) {
+
     }
 }
