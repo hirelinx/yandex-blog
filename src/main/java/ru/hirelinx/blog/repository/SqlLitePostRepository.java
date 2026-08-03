@@ -29,7 +29,7 @@ public class SqlLitePostRepository implements PostRepository {
         SELECT p.id, p.title, p.text, p.tags, p.likesCount, count(c.id) commentsCount
         FROM posts p
                  LEFT JOIN comments c on p.id = c.postId
-        WHERE lower(p.text) LIKE '%' || lower(:query) || '%' OR lower(p.title) LIKE '%' || lower(:query) || '%'
+        WHERE lower(p.title) LIKE '%' || lower(:query) || '%'
         GROUP BY p.id, p.title, p.text, p.tags, p.likesCount
         LIMIT :limit OFFSET :offset
         """, namedParameters,
