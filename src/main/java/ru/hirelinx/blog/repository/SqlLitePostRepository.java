@@ -34,18 +34,8 @@ public class SqlLitePostRepository implements PostRepository {
         LIMIT :limit OFFSET :offset
         """, namedParameters,
                 (rs, n) -> {
-                    var post =  new Post();
-                    post.setId(rs.getLong("id"));
-                    post.setTitle(rs.getString("title"));
-                    post.setText(rs.getString("text"));
-                    post.setLikesCount(rs.getLong("likesCount"));
+                    var post = mergeCommonFields(new Post(), rs);
                     post.setCommentsCount(rs.getLong("commentsCount"));
-                    var tagsParts = rs.getString("tags").split("\"");
-                    var tags = IntStream.range(1, tagsParts.length)
-                            .filter(i -> i % 2 == 1)
-                            .mapToObj(it -> tagsParts[it])
-                            .toList();
-                    post.setTags(tags);
                     return post;
                 }
         );
@@ -68,4 +58,18 @@ public class SqlLitePostRepository implements PostRepository {
     }
 
 
+
+    protected Post mergeCommonFields(Post post, java.sql.ResultSet rs) throws SQLException {
+        post.setId(rs.getLong("id"));
+        post.setTitle(rs.getString("title"));
+        post.setText(rs.getString("text"));
+        post.setLikesCount(rs.getLong("likesCount"));
+        var tagsParts = rs.getString("tags").split("\"");
+        var tags = IntStream.range(1, tagsParts.length)
+                .filter(i -> i % 2 == 1)
+                .mapToObj(it -> tagsParts[it])
+                .toList();
+        post.setTags(tags);
+        return post;
+    }
 }
