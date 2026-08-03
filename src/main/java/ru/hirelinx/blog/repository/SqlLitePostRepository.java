@@ -50,7 +50,7 @@ public class SqlLitePostRepository implements PostRepository {
         var res =  jdbcTemplate.query("""
         SELECT count(p.id) count
         FROM posts p
-        WHERE lower(p.text) LIKE '%' || lower(:query) || '%' OR lower(p.title) LIKE '%' || lower(:query) || '%'
+        WHERE lower(p.title) LIKE '%' || lower(:query) || '%'
         """, namedParameters,
                 (rs, n) -> rs.getLong("count")
         );
