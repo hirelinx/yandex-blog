@@ -1,9 +1,10 @@
 package ru.hirelinx.blog.service;
 
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import ru.hirelinx.blog.dto.AddPostDto;
+import ru.hirelinx.blog.dto.EditPostDto;
 import ru.hirelinx.blog.dto.PostDto;
+import ru.hirelinx.blog.exception.NoSuchPostException;
 import ru.hirelinx.blog.mapper.PostMapper;
 import ru.hirelinx.blog.model.Post;
 import ru.hirelinx.blog.dto.SearchPostDto;
@@ -40,5 +41,15 @@ public class PostServiceImpl implements PostService {
     public Optional<PostDto> retrieve(Long id) {
         Optional<Post> optionalPost = postRepository.findById(id);
         return optionalPost.map(postMapper::toPostDto);
+    }
+
+    @Override
+    public PostDto edit(EditPostDto editPostDto) {
+        Post post = postRepository.findById(editPostDto.id())
+                .orElseThrow(() -> new NoSuchPostException("with id: " + editPostDto.id()));
+
+        postMapper.updatePost(post, editPostDto);
+
+        return postMapper.toPostDto(postRepository.save(post));
     }
 }

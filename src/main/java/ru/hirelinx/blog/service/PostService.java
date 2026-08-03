@@ -1,8 +1,8 @@
 package ru.hirelinx.blog.service;
 
 
-import org.springframework.web.multipart.MultipartFile;
 import ru.hirelinx.blog.dto.AddPostDto;
+import ru.hirelinx.blog.dto.EditPostDto;
 import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.dto.SearchPostDto;
 
@@ -14,4 +14,6 @@ public interface PostService {
     PostDto register(AddPostDto addPostDto);
 
     Optional<PostDto> retrieve(Long id);
+
+    PostDto edit(EditPostDto editPostDto);
 }

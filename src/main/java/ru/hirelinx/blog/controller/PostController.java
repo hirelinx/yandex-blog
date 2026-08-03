@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hirelinx.blog.dto.AddPostDto;
+import ru.hirelinx.blog.dto.EditPostDto;
 import ru.hirelinx.blog.dto.PostDto;
 import ru.hirelinx.blog.dto.SearchPostDto;
 import ru.hirelinx.blog.exception.NoSuchFileException;
@@ -46,6 +47,18 @@ public class PostController {
             @RequestBody AddPostDto addPostDto
             ) {
         return postService.register(addPostDto);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PostDto> putPosts(
+            @RequestBody EditPostDto editPostDto,
+            @PathVariable("id") Long id
+    ) {
+        if (!editPostDto.id().equals(id)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        return ResponseEntity.ok().body(postService.edit(editPostDto));
     }
 
     @PutMapping("/{id}/image")
