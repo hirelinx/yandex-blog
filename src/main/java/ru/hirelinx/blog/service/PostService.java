@@ -18,4 +18,6 @@ public interface PostService {
     PostDto edit(EditPostDto editPostDto);
 
     void remove(Long id);
+
+    Long incrementLikes(Long id);
 }

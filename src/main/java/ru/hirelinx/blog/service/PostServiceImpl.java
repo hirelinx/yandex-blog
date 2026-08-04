@@ -57,4 +57,14 @@ public class PostServiceImpl implements PostService {
     public void remove(Long id) {
         postRepository.deleteById(id);
     }
+
+    @Override
+    public Long incrementLikes(Long id) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new NoSuchPostException("with id: " + id));
+
+        post.setLikesCount(post.getLikesCount() + 1);
+
+        return postRepository.save(post).getLikesCount();
+    }
 }
