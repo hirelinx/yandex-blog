@@ -69,7 +69,7 @@ public class SqlLiteCommentRepository implements CommentRepository {
 
         var res = jdbcTemplate.query("""
                 UPDATE comments
-                SET postId = :postId AND id = :id AND text = :text
+                SET postId = :postId, id = :id, text = :text
                 WHERE id = :id
                 RETURNING id, postId, text
                 """
