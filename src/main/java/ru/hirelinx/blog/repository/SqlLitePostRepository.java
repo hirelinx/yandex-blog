@@ -22,42 +22,101 @@ public class SqlLitePostRepository implements PostRepository {
 
     @Override
     public List<Post> findByQuery(String query, Long pageNumber, Long pageSize) {
+        var criteria = parseQuery(query);
+        var titleQuery = criteria.title();
+        var tags = criteria.tags();
 
-        SqlParameterSource namedParameters = new MapSqlParameterSource()
-                .addValue("query", query)
-                .addValue("limit", pageSize)
-                .addValue("offset", (pageNumber - 1)  * pageSize);
-
-        return jdbcTemplate.query("""
-        SELECT p.id, p.title, p.text, p.tags, p.likesCount, count(c.id) commentsCount
+            StringBuilder sql = new StringBuilder("""
+        SELECT p.id,
+               p.title,
+               p.text,
+               p.tags,
+               p.likesCount,
+               COUNT(c.id) commentsCount
         FROM posts p
-                 LEFT JOIN comments c on p.id = c.postId
-        WHERE lower(p.title) LIKE '%' || lower(:query) || '%'
+        LEFT JOIN comments c ON p.id = c.postId
+        WHERE 1 = 1
+        """);
+
+            MapSqlParameterSource params = new MapSqlParameterSource();
+
+            if (!titleQuery.isBlank()) {
+                sql.append("""
+            AND lower(p.title) LIKE '%' || lower(:title) || '%'
+            """);
+                params.addValue("title", titleQuery);
+            }
+
+            for (int i = 0; i < tags.size(); i++) {
+                String paramName = "tag" + i;
+
+                sql.append("""
+            AND EXISTS (
+                SELECT 1
+                FROM json_each(p.tags)
+                WHERE value = :%s
+            )
+            """.formatted(paramName));
+
+                params.addValue(paramName, tags.get(i));
+            }
+
+            sql.append("""
         GROUP BY p.id, p.title, p.text, p.tags, p.likesCount
         LIMIT :limit OFFSET :offset
-        """, namedParameters,
-                (rs, n) -> {
-                    var post = mergeCommonFields(new Post(), rs);
-                    post.setCommentsCount(rs.getLong("commentsCount"));
-                    return post;
-                }
-        );
-    }
+        """);
+
+            params.addValue("limit", pageSize);
+            params.addValue("offset", (pageNumber - 1) * pageSize);
+
+            return jdbcTemplate.query(
+                    sql.toString(),
+                    params,
+                    (rs, n) -> {
+                        Post post = mergeCommonFields(new Post(), rs);
+                        post.setCommentsCount(rs.getLong("commentsCount"));
+                        return post;
+                    });
+        }
 
     @Override
     public Long countByQuery(String query) {
-        SqlParameterSource namedParameters = new MapSqlParameterSource()
-                .addValue("query", query);
+        var criteria = parseQuery(query);
 
-        var res =  jdbcTemplate.query("""
-        SELECT count(p.id) count
+        StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*) count
         FROM posts p
-        WHERE lower(p.title) LIKE '%' || lower(:query) || '%'
-        """, namedParameters,
-                (rs, n) -> rs.getLong("count")
-        );
+        WHERE 1 = 1
+        """);
 
-        return res.isEmpty() ? 0 : res.getFirst();
+        MapSqlParameterSource params = new MapSqlParameterSource();
+
+        if (!criteria.title().isBlank()) {
+            sql.append("""
+            AND lower(p.title) LIKE '%' || lower(:title) || '%'
+            """);
+            params.addValue("title", criteria.title());
+        }
+
+        for (int i = 0; i < criteria.tags().size(); i++) {
+            String paramName = "tag" + i;
+
+            sql.append("""
+            AND EXISTS (
+                SELECT 1
+                FROM json_each(p.tags)
+                WHERE value = :%s
+            )
+            """.formatted(paramName));
+
+            params.addValue(paramName, criteria.tags().get(i));
+        }
+
+        return jdbcTemplate.queryForObject(
+                sql.toString(),
+                params,
+                Long.class
+        );
     }
 
     @Override
@@ -140,5 +199,31 @@ public class SqlLitePostRepository implements PostRepository {
                 .toList();
         post.setTags(new ArrayList<>(tags));
         return post;
+    }
+
+    private record SearchCriteria(String title, List<String> tags) {}
+
+    private SearchCriteria parseQuery(String query) {
+        List<String> titleWords = new ArrayList<>();
+        List<String> tags = new ArrayList<>();
+
+        for (String part : query.split("\\s+")) {
+            if (part.isBlank()) {
+                continue;
+            }
+
+            if (part.startsWith("#")) {
+                String tag = part.substring(1).trim();
+                if (!tag.isBlank()) {
+                    tags.add(tag);
+                }
+            } else {
+                titleWords.add(part);
+            }
+        }
+
+        String titleQuery = String.join(" ", titleWords);
+
+        return new SearchCriteria(titleQuery, tags);
     }
 }
