@@ -77,7 +77,7 @@ public class PostController {
     }
 
     @PutMapping("/{id}/image")
-    public ResponseEntity<?> putPostImage(@RequestParam("file") MultipartFile multipartFile, @PathVariable("id") Long id) {
+    public ResponseEntity<?> putPostImage(@RequestParam("image") MultipartFile multipartFile, @PathVariable("id") Long id) {
         filesService.upload( multipartFile, id+ ".png");
         return ResponseEntity.ok().build();
     }
