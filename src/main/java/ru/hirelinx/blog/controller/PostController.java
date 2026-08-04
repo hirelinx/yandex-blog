@@ -69,6 +69,13 @@ public class PostController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{id}/likes")
+    public Long postLike(
+            @PathVariable("id") Long id
+    ) {
+        return postService.incrementLikes(id);
+    }
+
     @PutMapping("/{id}/image")
     public ResponseEntity<?> putPostImage(@RequestParam("file") MultipartFile multipartFile, @PathVariable("id") Long id) {
         filesService.upload( multipartFile, id+ ".png");
