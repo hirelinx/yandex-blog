@@ -21,14 +21,4 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedMethods("*")
                 .allowedHeaders("*");
     }
-
-    @Bean
-    public HttpMessageConverter<Object> httpMessageConverter() {
-        return new MappingJackson2HttpMessageConverter();
-    }
-
-    @Bean
-    public MultipartResolver multipartResolver() {
-        return new StandardServletMultipartResolver();
-    }
 }
