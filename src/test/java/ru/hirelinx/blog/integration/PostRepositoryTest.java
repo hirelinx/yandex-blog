@@ -4,16 +4,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.ContextHierarchy;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import ru.hirelinx.blog.config.RealRepositoryConfig;
 import ru.hirelinx.blog.config.RootConfig;
-import ru.hirelinx.blog.config.ServiceConfig;
 import ru.hirelinx.blog.model.Post;
 import ru.hirelinx.blog.repository.PostRepository;
 
@@ -24,14 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(SpringExtension.class)
-@TestPropertySource(locations = "classpath:test-application.properties")
 @TestPropertySource(locations = "classpath:application.properties")
+@EnableAutoConfiguration
 @ContextHierarchy({
         @ContextConfiguration(name = "root", classes = RootConfig.class),
         @ContextConfiguration(name = "realRepo", classes = RealRepositoryConfig.class),
-        @ContextConfiguration(name = "service", classes = ServiceConfig.class)
 })
-@ActiveProfiles("light")
 public class PostRepositoryTest {
     @Autowired
     private PostRepository postRepository;
