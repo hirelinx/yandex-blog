@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(SpringExtension.class)
 @TestPropertySource(locations = "classpath:test-application.properties")
+@TestPropertySource(locations = "classpath:application.properties")
 @ContextHierarchy({
         @ContextConfiguration(name = "root", classes = RootConfig.class),
         @ContextConfiguration(name = "realRepo", classes = RealRepositoryConfig.class),
